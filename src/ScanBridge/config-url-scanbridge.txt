@@ -1,0 +1,7 @@
+# ScanBridge - siti web autorizzati a usare lo scanner (allowed origins).
+#
+# Un indirizzo per riga, nel formato schema://host[:porta], senza percorso. Esempio:
+#   https://app.esempio.it
+# Le righe che iniziano con # e le righe vuote vengono ignorate.
+# Il file viene letto all'avvio di ScanBridge: dopo una modifica riavvia l'applicazione.
+# Se questo file e' presente, sostituisce l'elenco salvato nelle impostazioni.

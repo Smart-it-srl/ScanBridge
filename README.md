@@ -41,9 +41,18 @@ Right-click the tray icon → **Settings…**
 | Driver / Scanner | WIA (most Windows scanners), TWAIN (older drivers), or ESCL (network/AirScan, driverless). Refresh re-enumerates. |
 | Scan defaults | Paper source (flatbed / feeder / duplex), resolution, color mode, page size, blank-page removal, deskew, and the JPG quality for web apps that ask for JPG. Web apps can override any of these per request. Scans are PDF unless the web app asks for `"format": "jpg"`. |
 | Port | The local HTTP port (default **7226**). ScanBridge listens on `127.0.0.1` only — it is never reachable from the network. |
-| Allowed website origins | Exact origins (e.g. `https://apps.example.gov`) allowed to call the API from a browser. Empty list = no site may use it. |
+| Allowed website origins | Exact origins (e.g. `https://apps.example.gov`) allowed to call the API from a browser. Empty list = no site may use it. The list is read from `config-url-scanbridge.txt` (see below). |
 | Start when I sign in | Per-user autostart (registry `Run` key). |
 | Language | **Automatic** follows the Windows display language. You can also pick a language. |
+
+### Allowed origins file
+
+The allowed origins come from `config-url-scanbridge.txt`, next to `ScanBridge.exe`. It is shipped
+with the installer and with the portable zip. Put one origin per line (`https://apps.example.gov`);
+blank lines and lines starting with `#` are ignored, invalid lines are skipped and logged.
+The file is read at startup, so restart ScanBridge after editing it. When the file exists it
+replaces the origins stored in `settings.json`; the Settings window shows the list but does not
+edit it. Without the file, the origins in `settings.json` are used.
 
 Settings live in `%AppData%\ScanBridge\settings.json`; logs in
 `%LocalAppData%\ScanBridge\logs`.

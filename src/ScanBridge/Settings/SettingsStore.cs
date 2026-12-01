@@ -18,13 +18,23 @@ public sealed class SettingsStore
     };
 
     private readonly string _directory;
+    private readonly string? _originsFilePath;
     private readonly Lock _sync = new();
 
-    public SettingsStore(string? directory = null)
+    /// <param name="directory">Settings folder; defaults to %AppData%\ScanBridge.</param>
+    /// <param name="originsFilePath">
+    /// Allowed-origins text file. When omitted it defaults to the file next to the executable,
+    /// but only for the real settings folder (tests that pass a folder get no origins file).
+    /// </param>
+    public SettingsStore(string? directory = null, string? originsFilePath = null)
     {
+        _originsFilePath = originsFilePath ?? (directory is null ? OriginsFile.DefaultPath : null);
         _directory = directory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScanBridge");
     }
+
+    /// <summary>True when the allowed origins come from config-url-scanbridge.txt instead of settings.json.</summary>
+    public bool AllowedOriginsFromFile { get; private set; }
 
     public string SettingsPath => Path.Combine(_directory, "settings.json");
 
@@ -44,6 +54,7 @@ public sealed class SettingsStore
             {
                 IsFirstRun = true;
                 Current = new AppSettings();
+                ApplyOriginsFile(Current);
                 return Current;
             }
 
@@ -58,7 +69,19 @@ public sealed class SettingsStore
                 Current = new AppSettings();
             }
 
+            ApplyOriginsFile(Current);
             return Current;
+        }
+    }
+
+    /// <summary>The origins file, when present, replaces the origins stored in settings.json.</summary>
+    private void ApplyOriginsFile(AppSettings settings)
+    {
+        var fromFile = _originsFilePath is null ? null : OriginsFile.Load(_originsFilePath);
+        AllowedOriginsFromFile = fromFile is not null;
+        if (fromFile is not null)
+        {
+            settings.AllowedOrigins = fromFile;
         }
     }
 
@@ -66,6 +89,12 @@ public sealed class SettingsStore
     {
         lock (_sync)
         {
+            if (AllowedOriginsFromFile)
+            {
+                // The file is the source of truth; the form cannot change the list.
+                ApplyOriginsFile(settings);
+            }
+
             Directory.CreateDirectory(_directory);
             var json = JsonSerializer.Serialize(settings, JsonOptions);
             var tempPath = SettingsPath + ".tmp";

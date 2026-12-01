@@ -33,6 +33,9 @@
 
   <ItemGroup>
     <Content Include="Resources\scanbridge.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Allowed web origins, read at startup. Lands next to ScanBridge.exe in the installer
+         and in the portable zip (both package the publish folder). -->
+    <Content Include="config-url-scanbridge.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -54,9 +54,10 @@ public sealed class SettingsForm : Form
 
     private readonly NumericUpDown _portInput = new() { Minimum = 1024, Maximum = 65535, Width = 100 };
     private readonly ListBox _originsList = new() { Width = 420, Height = 90 };
-    private readonly TextBox _originInput = new() { Width = 280, PlaceholderText = "https://apps.example.gov" };
-    private readonly Button _addOriginButton = new() { Text = Strings.SettingsAddOrigin, AutoSize = true };
-    private readonly Button _removeOriginButton = new() { Text = Strings.SettingsRemoveOrigin, AutoSize = true };
+    // DISABLED (linkfileread): gestione manuale origini, sostituita da config-url-scanbridge.txt
+    // private readonly TextBox _originInput = new() { Width = 280, PlaceholderText = "https://apps.example.gov" };
+    // private readonly Button _addOriginButton = new() { Text = Strings.SettingsAddOrigin, AutoSize = true };
+    // private readonly Button _removeOriginButton = new() { Text = Strings.SettingsRemoveOrigin, AutoSize = true };
     private readonly Label _listenerStatusLabel = new() { AutoSize = true, ForeColor = SystemColors.GrayText, Text = string.Empty };
 
     private readonly CheckBox _runAtLoginCheck = new() { Text = Strings.SettingsRunAtLogin, AutoSize = true };
@@ -82,22 +83,23 @@ public sealed class SettingsForm : Form
 
         _refreshButton.Click += async (_, _) => await RefreshDevicesAsync(selectConfigured: false);
         _driverCombo.SelectedIndexChanged += async (_, _) => await RefreshDevicesAsync(selectConfigured: false);
-        _addOriginButton.Click += (_, _) => AddOrigin();
-        _originInput.KeyDown += (_, e) =>
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                e.Handled = e.SuppressKeyPress = true;
-                AddOrigin();
-            }
-        };
-        _removeOriginButton.Click += (_, _) =>
-        {
-            if (_originsList.SelectedItem is not null)
-            {
-                _originsList.Items.Remove(_originsList.SelectedItem);
-            }
-        };
+        // DISABLED (linkfileread): gestione manuale origini, sostituita da config-url-scanbridge.txt
+        // _addOriginButton.Click += (_, _) => AddOrigin();
+        // _originInput.KeyDown += (_, e) =>
+        // {
+        //     if (e.KeyCode == Keys.Enter)
+        //     {
+        //         e.Handled = e.SuppressKeyPress = true;
+        //         AddOrigin();
+        //     }
+        // };
+        // _removeOriginButton.Click += (_, _) =>
+        // {
+        //     if (_originsList.SelectedItem is not null)
+        //     {
+        //         _originsList.Items.Remove(_originsList.SelectedItem);
+        //     }
+        // };
 
         _webHostRunner.StatusChanged += OnListenerStatusChanged;
         FormClosed += (_, _) => _webHostRunner.StatusChanged -= OnListenerStatusChanged;
@@ -162,12 +164,13 @@ public sealed class SettingsForm : Form
         serverLayout.SetColumnSpan(originsLabel, 3);
         serverLayout.Controls.Add(_originsList, 0, 2);
         serverLayout.SetColumnSpan(_originsList, 3);
-        var originAddPanel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
-        originAddPanel.Controls.Add(_originInput);
-        originAddPanel.Controls.Add(_addOriginButton);
-        originAddPanel.Controls.Add(_removeOriginButton);
-        serverLayout.Controls.Add(originAddPanel, 0, 3);
-        serverLayout.SetColumnSpan(originAddPanel, 3);
+        // DISABLED (linkfileread): gestione manuale origini, sostituita da config-url-scanbridge.txt
+        // var originAddPanel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
+        // originAddPanel.Controls.Add(_originInput);
+        // originAddPanel.Controls.Add(_addOriginButton);
+        // originAddPanel.Controls.Add(_removeOriginButton);
+        // serverLayout.Controls.Add(originAddPanel, 0, 3);
+        // serverLayout.SetColumnSpan(originAddPanel, 3);
         serverGroup.Controls.Add(serverLayout);
 
         var startupPanel = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(4) };
@@ -296,23 +299,24 @@ public sealed class SettingsForm : Form
         }
     }
 
-    private void AddOrigin()
-    {
-        if (!AppSettings.TryNormalizeOrigin(_originInput.Text, out var normalized))
-        {
-            MessageBox.Show(this,
-                Strings.SettingsInvalidOriginMessage,
-                Strings.SettingsInvalidOriginTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-
-        if (!_originsList.Items.Contains(normalized))
-        {
-            _originsList.Items.Add(normalized);
-        }
-
-        _originInput.Clear();
-    }
+    // DISABLED (linkfileread): gestione manuale origini, sostituita da config-url-scanbridge.txt
+    // private void AddOrigin()
+    // {
+    //     if (!AppSettings.TryNormalizeOrigin(_originInput.Text, out var normalized))
+    //     {
+    //         MessageBox.Show(this,
+    //             Strings.SettingsInvalidOriginMessage,
+    //             Strings.SettingsInvalidOriginTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    //         return;
+    //     }
+    //
+    //     if (!_originsList.Items.Contains(normalized))
+    //     {
+    //         _originsList.Items.Add(normalized);
+    //     }
+    //
+    //     _originInput.Clear();
+    // }
 
     private void SaveAndClose()
     {
@@ -333,7 +337,8 @@ public sealed class SettingsForm : Form
         settings.Defaults.JpegQuality = (int)_jpegQualityInput.Value;
 
         settings.Port = (int)_portInput.Value;
-        settings.AllowedOrigins = _originsList.Items.Cast<string>().ToList();
+        // DISABLED (linkfileread): gestione manuale origini, sostituita da config-url-scanbridge.txt
+        // settings.AllowedOrigins = _originsList.Items.Cast<string>().ToList();
         settings.RunAtLogin = _runAtLoginCheck.Checked;
         settings.Language = (_languageCombo.SelectedItem as LanguageItem)?.Value ?? UiLanguage.Automatic;
 
